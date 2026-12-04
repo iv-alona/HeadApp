@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -6,6 +6,7 @@ import { Alert, View } from 'react-native';
 import { AppText, Button, Card, Chip, Field, Screen, Section } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { addBloodPressureReading, type BloodPressureReading } from '@/db/repository';
+import { formatLongDay, parseDayKey, timestampForDay } from '@/lib/dates';
 import { BP_CATEGORY_INFO, BP_DISCLAIMER, bpCategory } from '@/lib/bloodPressure';
 
 const ARMS = [
@@ -23,6 +24,8 @@ const toInt = (s: string) => (/^\d+$/.test(s.trim()) ? Number(s.trim()) : null);
 
 export default function LogPressure() {
   const db = useSQLiteContext();
+  // Set when opened from History → "Add for this day".
+  const forDay = parseDayKey(useLocalSearchParams<{ date?: string }>().date);
   const [systolic, setSystolic] = useState('');
   const [diastolic, setDiastolic] = useState('');
   const [pulse, setPulse] = useState('');
@@ -44,7 +47,7 @@ export default function LogPressure() {
     setSaving(true);
     try {
       await addBloodPressureReading(db, {
-        measuredAt: new Date().toISOString(),
+        measuredAt: timestampForDay(forDay).toISOString(),
         systolic: sys!,
         diastolic: dia!,
         pulse: pul,
@@ -60,7 +63,8 @@ export default function LogPressure() {
   };
 
   return (
-    <Screen>
+    <Screen edges={['left', 'right']}>
+      {forDay && <AppText variant="caption">{formatLongDay(forDay)}</AppText>}
       <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
         <View style={{ flex: 1 }}>
           <Field label="Systolic" placeholder="120" keyboardType="number-pad" value={systolic} onChangeText={setSystolic} />

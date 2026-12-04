@@ -4,7 +4,7 @@ import {
   Lexend_600SemiBold,
   useFonts,
 } from '@expo-google-fonts/lexend';
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
@@ -17,14 +17,14 @@ import { ConsentProvider, useConsent } from '@/lib/consent';
 SplashScreen.preventAutoHideAsync();
 
 const navTheme = {
-  ...DarkTheme,
+  ...DefaultTheme,
   colors: {
-    ...DarkTheme.colors,
+    ...DefaultTheme.colors,
     background: Colors.background,
-    card: Colors.surface,
+    card: Colors.background,
     text: Colors.text,
-    primary: Colors.accent,
-    border: Colors.surface,
+    primary: Colors.primary,
+    border: Colors.border,
   },
 };
 
@@ -40,7 +40,8 @@ function RootNavigator() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: Colors.surface },
+        headerStyle: { backgroundColor: Colors.background },
+        headerShadowVisible: false,
         headerTintColor: Colors.text,
         headerTitleStyle: { fontFamily: Fonts.medium },
         contentStyle: { backgroundColor: Colors.background },
@@ -51,9 +52,9 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={accepted}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="log/index" options={{ presentation: 'formSheet', title: 'New record', sheetAllowedDetents: [0.35] }} />
         <Stack.Screen name="log/headache" options={{ presentation: 'modal', title: 'Headache' }} />
         <Stack.Screen name="log/pressure" options={{ presentation: 'modal', title: 'Blood pressure' }} />
+        <Stack.Screen name="log/note" options={{ presentation: 'modal', title: 'New note' }} />
       </Stack.Protected>
     </Stack>
   );
@@ -65,7 +66,7 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={navTheme}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <SQLiteProvider databaseName="headapp.db" onInit={migrateDb}>
         <ConsentProvider>
           <RootNavigator />

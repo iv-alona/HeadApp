@@ -49,6 +49,16 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX idx_bp_measured ON blood_pressure_readings (measured_at);
   `,
+  // 2: quick notes (free text, no headache or BP needed)
+  `
+  CREATE TABLE notes (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    noted_at    TEXT NOT NULL,
+    text        TEXT NOT NULL,
+    created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  );
+  CREATE INDEX idx_notes_noted ON notes (noted_at);
+  `,
 ];
 
 export async function migrateDb(db: SQLiteDatabase): Promise<void> {

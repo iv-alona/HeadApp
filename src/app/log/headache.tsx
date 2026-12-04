@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -6,6 +6,7 @@ import { Alert, View } from 'react-native';
 import { AppText, Button, Chip, ChipGroup, Field, Screen, Section } from '@/components/ui';
 import { intensityColor, Spacing } from '@/constants/theme';
 import { addHeadacheEpisode, type HeadLocation } from '@/db/repository';
+import { formatLongDay, parseDayKey, timestampForDay } from '@/lib/dates';
 import { HEAD_LOCATIONS, MEDICATION_HELPED, PAIN_TYPES, SYMPTOMS, TRIGGERS } from '@/lib/options';
 
 const STARTED_OPTIONS = [
@@ -24,6 +25,8 @@ function startedAtFor(hoursAgo: number): Date {
 /** Quick headache log: the required fields are just "when" and "how bad"; everything else is optional. */
 export default function LogHeadache() {
   const db = useSQLiteContext();
+  // Set when opened from History → "Add for this day".
+  const forDay = parseDayKey(useLocalSearchParams<{ date?: string }>().date);
   const [startedIdx, setStartedIdx] = useState(0);
   const [ongoing, setOngoing] = useState(true);
   const [intensity, setIntensity] = useState<number | null>(null);
@@ -41,7 +44,7 @@ export default function LogHeadache() {
     if (intensity === null) return;
     setSaving(true);
     try {
-      const startedAt = startedAtFor(STARTED_OPTIONS[startedIdx].hoursAgo).toISOString();
+      const startedAt = (forDay ? timestampForDay(forDay) : startedAtFor(STARTED_OPTIONS[startedIdx].hoursAgo)).toISOString();
       await addHeadacheEpisode(db, {
         startedAt,
         endedAt: ongoing ? null : new Date().toISOString(),
@@ -61,13 +64,17 @@ export default function LogHeadache() {
   };
 
   return (
-    <Screen>
+    <Screen edges={['left', 'right']}>
       <Section title="When did it start?">
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
-          {STARTED_OPTIONS.map((o, i) => (
-            <Chip key={o.label} label={o.label} selected={startedIdx === i} onPress={() => setStartedIdx(i)} />
-          ))}
-        </View>
+        {forDay ? (
+          <AppText>{formatLongDay(forDay)}</AppText>
+        ) : (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
+            {STARTED_OPTIONS.map((o, i) => (
+              <Chip key={o.label} label={o.label} selected={startedIdx === i} onPress={() => setStartedIdx(i)} />
+            ))}
+          </View>
+        )}
         <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
           <Chip label="Still ongoing" selected={ongoing} onPress={() => setOngoing(true)} />
           <Chip label="Already over" selected={!ongoing} onPress={() => setOngoing(false)} />

@@ -9,35 +9,44 @@ import {
   View,
   type TextInputProps,
   type TextProps,
+  type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 
-/** Body text in Lexend. `variant` mirrors the text styles used in Figma. */
+/** Text in Lexend. `variant` mirrors the text styles used in Figma. */
 export function AppText({
   variant = 'body',
   style,
   ...props
-}: TextProps & { variant?: 'title' | 'subtitle' | 'body' | 'caption' | 'label' }) {
+}: TextProps & { variant?: 'largeTitle' | 'title' | 'subtitle' | 'body' | 'caption' | 'label' }) {
   return <Text {...props} style={[styles.text, textVariants[variant], style]} />;
 }
 
-/** Brand wordmark: "Head & Heart" in green, "App" in indigo. */
-export function Logo({ size = 'default' }: { size?: 'default' | 'small' }) {
-  const fontSize = size === 'small' ? 14 : 28;
+/** Brand wordmark used on onboarding. */
+export function Logo() {
   return (
-    <Text style={{ fontFamily: Fonts.semibold, fontSize, textAlign: 'center' }}>
-      <Text style={{ color: Colors.brandGreen }}>Head & Heart</Text>
-      {size === 'small' ? ' ' : '\n'}
-      <Text style={{ color: Colors.accent }}>App</Text>
+    <Text style={{ fontFamily: Fonts.semibold, fontSize: 28, textAlign: 'center' }}>
+      <Text style={{ color: Colors.plum }}>Head</Text>
+      <Text style={{ color: Colors.text }}> & </Text>
+      <Text style={{ color: Colors.primary }}>Heart</Text>
     </Text>
   );
 }
 
-export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
+/** Screen container. `edges` defaults to the top inset because tab screens have no header. */
+export function Screen({
+  children,
+  scroll = true,
+  edges = ['top', 'left', 'right'],
+}: {
+  children: ReactNode;
+  scroll?: boolean;
+  edges?: ('top' | 'left' | 'right' | 'bottom')[];
+}) {
   return (
-    <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.screen} edges={edges}>
       {scroll ? (
         <ScrollView contentContainerStyle={styles.screenContent} keyboardShouldPersistTaps="handled">
           {children}
@@ -58,7 +67,7 @@ export function Button({
   title: string;
   onPress: () => void;
   disabled?: boolean;
-  variant?: 'primary' | 'secondary' | 'danger';
+  variant?: 'primary' | 'outline' | 'danger';
 }) {
   return (
     <Pressable
@@ -68,12 +77,19 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        variant === 'secondary' && styles.buttonSecondary,
+        variant === 'outline' && styles.buttonOutline,
         variant === 'danger' && styles.buttonDanger,
         disabled && styles.buttonDisabled,
         pressed && !disabled && { opacity: 0.85 },
       ]}>
-      <Text style={[styles.buttonText, disabled && { color: Colors.disabledText }]}>{title}</Text>
+      <Text
+        style={[
+          styles.buttonText,
+          variant === 'outline' && { color: Colors.primary },
+          disabled && { color: Colors.disabledText },
+        ]}>
+        {title}
+      </Text>
     </Pressable>
   );
 }
@@ -96,7 +112,7 @@ export function Checkbox({
       <Ionicons
         name={checked ? 'checkbox' : 'square-outline'}
         size={24}
-        color={checked ? Colors.accent : Colors.text}
+        color={checked ? Colors.primary : Colors.textSecondary}
       />
       <View style={{ flex: 1 }}>{children}</View>
     </Pressable>
@@ -121,9 +137,9 @@ export function Chip({
       onPress={onPress}
       style={[
         styles.chip,
-        selected && { backgroundColor: color ?? Colors.accent, borderColor: color ?? Colors.accent },
+        selected && { backgroundColor: color ?? Colors.primary, borderColor: color ?? Colors.primary },
       ]}>
-      <Text style={[styles.chipText, selected && { color: '#fff' }]}>{label}</Text>
+      <Text style={[styles.chipText, selected && { color: color ? Colors.text : Colors.onPrimary }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -154,11 +170,42 @@ export function ChipGroup<T extends string>({
   );
 }
 
+/** Segmented control from Figma (List / Calendar, All / Headache / BP / Notes). */
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <View style={styles.segmented} accessibilityRole="tablist">
+      {options.map((o) => {
+        const selected = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(o.value)}
+            style={[styles.segment, selected && styles.segmentSelected]}>
+            <Text style={[styles.segmentText, selected && { color: Colors.text, fontFamily: Fonts.medium }]}>
+              {o.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   return (
     <View style={{ gap: Spacing.sm }}>
       <AppText variant="label">{label}</AppText>
-      <TextInput placeholderTextColor={Colors.textSecondary} {...props} style={[styles.input, props.style]} />
+      <TextInput placeholderTextColor={Colors.textMuted} {...props} style={[styles.input, props.style]} />
     </View>
   );
 }
@@ -172,55 +219,69 @@ export function Section({ title, children }: { title: string; children: ReactNod
   );
 }
 
-export function Card({ children }: { children: ReactNode }) {
-  return <View style={styles.card}>{children}</View>;
+export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  return <View style={[styles.card, style]}>{children}</View>;
 }
 
 const textVariants = StyleSheet.create({
-  title: { fontFamily: Fonts.medium, fontSize: 20, lineHeight: 30 },
+  largeTitle: { fontFamily: Fonts.semibold, fontSize: 28, lineHeight: 36 },
+  title: { fontFamily: Fonts.semibold, fontSize: 20, lineHeight: 28 },
   subtitle: { fontFamily: Fonts.medium, fontSize: 16, lineHeight: 24 },
-  body: { fontSize: 14, lineHeight: 21 },
-  caption: { fontSize: 12, lineHeight: 18, color: Colors.textSecondary },
-  label: { fontFamily: Fonts.medium, fontSize: 14, lineHeight: 24 },
+  body: { fontSize: 15, lineHeight: 22 },
+  caption: { fontSize: 13, lineHeight: 18, color: Colors.textSecondary },
+  label: { fontFamily: Fonts.medium, fontSize: 15, lineHeight: 22 },
 });
 
 const styles = StyleSheet.create({
   text: { color: Colors.text, fontFamily: Fonts.regular },
   screen: { flex: 1, backgroundColor: Colors.background },
-  screenContent: { padding: Spacing.md, gap: Spacing.md, paddingBottom: 120 },
+  screenContent: { padding: Spacing.md, gap: Spacing.md, paddingBottom: 48 },
   button: {
-    height: 48,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.accent,
+    minHeight: 52,
+    borderRadius: Radius.lg,
+    backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Spacing.md,
   },
-  buttonSecondary: { backgroundColor: Colors.surfaceRaised },
+  buttonOutline: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: Colors.primary },
   buttonDanger: { backgroundColor: Colors.danger },
-  buttonDisabled: { backgroundColor: Colors.disabled },
-  buttonText: { color: '#fff', fontFamily: Fonts.regular, fontSize: 16 },
+  buttonDisabled: { backgroundColor: Colors.disabled, borderColor: Colors.disabled },
+  buttonText: { color: Colors.onPrimary, fontFamily: Fonts.semibold, fontSize: 16 },
   checkboxRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start', paddingVertical: Spacing.sm },
   chip: {
     borderWidth: 1,
     borderColor: Colors.border,
+    backgroundColor: Colors.surface,
     borderRadius: Radius.pill,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
   },
-  chipText: { color: Colors.text, fontFamily: Fonts.regular, fontSize: 13 },
+  chipText: { color: Colors.text, fontFamily: Fonts.regular, fontSize: 14 },
   chipGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  segmented: {
+    flexDirection: 'row',
+    backgroundColor: Colors.surfaceMuted,
+    borderRadius: Radius.md,
+    padding: 3,
+  },
+  segment: { flex: 1, paddingVertical: 9, alignItems: 'center', borderRadius: Radius.sm },
+  segmentSelected: { backgroundColor: Colors.surface },
+  segmentText: { color: Colors.textSecondary, fontFamily: Fonts.regular, fontSize: 15 },
   input: {
     backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
     color: Colors.text,
     fontFamily: Fonts.regular,
-    borderRadius: Radius.sm,
-    paddingHorizontal: 12,
-    height: 40,
+    fontSize: 15,
+    borderRadius: Radius.md,
+    paddingHorizontal: 14,
+    minHeight: 48,
   },
   card: {
-    backgroundColor: Colors.surfaceRaised,
-    borderRadius: Radius.lg,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.xl,
     padding: Spacing.md,
     gap: Spacing.sm,
   },

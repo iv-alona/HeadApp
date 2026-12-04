@@ -180,6 +180,48 @@ export async function deleteBloodPressureReading(db: SQLiteDatabase, id: number)
   await db.runAsync('DELETE FROM blood_pressure_readings WHERE id = ?', id);
 }
 
+// --- notes ---------------------------------------------------------------------
+
+export type Note = { id: number; notedAt: string; text: string };
+
+export async function addNote(db: SQLiteDatabase, n: Omit<Note, 'id'>): Promise<number> {
+  const res = await db.runAsync('INSERT INTO notes (noted_at, text) VALUES (?, ?)', n.notedAt, n.text);
+  return res.lastInsertRowId;
+}
+
+export async function listNotes(db: SQLiteDatabase, fromIso?: string, toIso?: string): Promise<Note[]> {
+  const rows = await db.getAllAsync<{ id: number; noted_at: string; text: string }>(
+    'SELECT id, noted_at, text FROM notes WHERE noted_at >= ? AND noted_at < ? ORDER BY noted_at DESC',
+    fromIso ?? '0000',
+    toIso ?? '9999',
+  );
+  return rows.map((r) => ({ id: r.id, notedAt: r.noted_at, text: r.text }));
+}
+
+export async function deleteNote(db: SQLiteDatabase, id: number) {
+  await db.runAsync('DELETE FROM notes WHERE id = ?', id);
+}
+
+export type MedicationDose = { episodeId: number; name: string; dose: string | null; helped: number | null };
+
+/** Medication doses for the given episodes, keyed by episode id. */
+export async function listMedicationDoses(db: SQLiteDatabase, fromIso?: string, toIso?: string) {
+  const rows = await db.getAllAsync<{ episode_id: number; name: string; dose: string | null; helped: number | null }>(
+    `SELECT m.episode_id, m.name, m.dose, m.helped FROM medication_doses m
+     JOIN headache_episodes e ON e.id = m.episode_id
+     WHERE e.started_at >= ? AND e.started_at < ?`,
+    fromIso ?? '0000',
+    toIso ?? '9999',
+  );
+  const byEpisode = new Map<number, MedicationDose[]>();
+  for (const r of rows) {
+    const list = byEpisode.get(r.episode_id) ?? [];
+    list.push({ episodeId: r.episode_id, name: r.name, dose: r.dose, helped: r.helped });
+    byEpisode.set(r.episode_id, list);
+  }
+  return byEpisode;
+}
+
 // --- privacy ------------------------------------------------------------------
 
 /** "You can delete your data at any time through the app settings" (Privacy Policy). */
@@ -188,5 +230,6 @@ export async function deleteAllHealthData(db: SQLiteDatabase) {
     DELETE FROM medication_doses;
     DELETE FROM headache_episodes;
     DELETE FROM blood_pressure_readings;
+    DELETE FROM notes;
   `);
 }

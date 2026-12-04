@@ -1,36 +1,50 @@
 /**
- * Design tokens taken from the HeadApp Figma file (Design page, Components section).
- * The Figma design is dark-only, so the app uses a single dark palette.
+ * Design tokens taken from the HeadApp Figma file ("Design - Eng" page, Main tabs · MVP screens).
+ * Light, warm palette: cream background, dark green primary, plum for headaches.
  */
 
 export const Colors = {
-  /** Screen background ("синій" in Figma) */
-  background: '#38486B',
-  /** Header, tab bar and input background */
-  surface: '#221D35',
-  /** Cards and list rows */
-  surfaceRaised: '#2F3D5C',
-  /** Primary text ("білий" in Figma) */
-  text: '#ECEFF4',
-  textSecondary: '#B4BCCD',
-  /** Buttons, links, selected states ("Accents/Indigo" in Figma) */
-  accent: '#6155F5',
-  /** Logo "Head & Heart" green ("Зелений" in Figma) */
-  brandGreen: '#41922A',
-  /** Disabled button background */
-  disabled: '#D9D9D9',
-  disabledText: '#5B6478',
-  border: '#4A5A80',
-  danger: '#E5484D',
+  /** Screen background */
+  background: '#F7F1DF',
+  /** Cards, tab bar, sheets */
+  surface: '#FBFBF5',
+  /** Neutral fills: empty day cells, icon tiles, inactive segments */
+  surfaceMuted: '#E8DFCF',
+  /** Input fill (e.g. "Write a quick note…") */
+  input: '#F7F1DF',
+  text: '#19202E',
+  textSecondary: '#565C66',
+  textMuted: '#7A7468',
+  /** Primary actions, Blood pressure button, selected tab */
+  primary: '#2D503D',
+  onPrimary: '#FBFBF5',
+  /** Headache button and severe intensity */
+  plum: '#97516F',
+  border: '#E8DFCF',
+  borderStrong: '#658877',
+  disabled: '#E8DFCF',
+  disabledText: '#7A7468',
+  danger: '#97516F',
 } as const;
 
-/** Headache intensity 0–10 mapped to a calm-to-alarming scale for calendar cells and chips. */
+/** Intensity bands used in the 7-day strip, calendar and list badges (Figma legend). */
+export const IntensityColors = {
+  none: Colors.surfaceMuted,
+  mild: '#F0DDB8', // 1–3
+  moderate: '#DEA861', // 4–6
+  severe: '#97516F', // 7–10
+} as const;
+
 export function intensityColor(intensity: number): string {
-  if (intensity <= 0) return Colors.surfaceRaised;
-  if (intensity <= 3) return '#7FB069';
-  if (intensity <= 6) return '#E6AA68';
-  if (intensity <= 8) return '#E07A5F';
-  return '#C8414B';
+  if (intensity <= 0) return IntensityColors.none;
+  if (intensity <= 3) return IntensityColors.mild;
+  if (intensity <= 6) return IntensityColors.moderate;
+  return IntensityColors.severe;
+}
+
+/** Text color that stays readable on an intensity fill. */
+export function onIntensityColor(intensity: number): string {
+  return intensity >= 7 ? Colors.onPrimary : Colors.text;
 }
 
 export const Fonts = {
@@ -48,8 +62,9 @@ export const Spacing = {
 } as const;
 
 export const Radius = {
-  sm: 6,
-  md: 8,
+  sm: 8,
+  md: 12,
   lg: 16,
+  xl: 20,
   pill: 999,
 } as const;

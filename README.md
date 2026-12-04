@@ -8,19 +8,21 @@ A mobile app for tracking headaches and blood pressure, and sharing the trends w
 
 ## MVP scope
 
+Navigation (agreed 3–4 Dec 2026): **Home · History · Report · Profile**, no "+" button.
+
 | Area | Status |
 | --- | --- |
 | Onboarding with active consent (16+, Terms & Privacy, not-a-medical-device) | Done |
-| Headache log: start, ongoing/over, intensity 0–10, location, pain type, symptoms, triggers, medication + "did it help", note | Done |
-| Blood pressure log: systolic/diastolic, pulse, arm, position, note, category (ESC 2024, plus a "very high" safety prompt) | Done |
-| Home dashboard: headache days this month, average intensity, latest BP | Done |
-| Records list (long-press to delete) | Done |
-| Calendar colored by daily headache intensity, BP dot | Done |
+| Home: last 7 days strip, Headache (plum) and Blood pressure (green) buttons, Notes, latest BP | Done |
+| Headache log: intensity 0–10, location, pain type, symptoms, triggers, medication, note | Done |
+| Blood pressure log: SYS/DIA, pulse, arm, position, note, ESC 2024 category | Done |
+| Quick notes (free text) | Done |
+| History: List (grouped by day, filter All / Headache / BP / Notes) and Calendar (intensity colours, BP dot) | Done |
+| History: day details with "Add for this day" (date filled in) | Done |
+| Report: last 30 days / 3 months, include toggles, PDF for the doctor via the share sheet | Done |
 | Profile: delete all data, Privacy Policy & Terms | Done |
-| Edit records, medication check-in after 2 h | To do |
-| Reports and charts (trends, top triggers, medication days) | To do |
-| PDF report for the doctor | To do |
-| Reminders (local notifications) | To do |
+| Record details and editing, My medications, headache type (migraine / aura), report date picker | To do |
+| Reminders (local notifications), export / backup | To do |
 
 ## Getting started
 
@@ -47,12 +49,12 @@ src/
     _layout.tsx        Fonts, SQLite provider, consent gate, root stack
     onboarding.tsx     Consent screen (shown until accepted)
     legal.tsx          Privacy Policy & Terms of Use
-    (tabs)/            Home, Records, "+", Calendar, Profile
-    log/               "New record" sheet, headache form, blood pressure form
-  components/ui.tsx    Shared UI: text, buttons, chips, checkbox, cards
+    (tabs)/            Home, History, Report, Profile
+    log/               Headache, blood pressure and note forms (accept ?date=YYYY-MM-DD)
+  components/          Shared UI (ui.tsx), log buttons, record row
   constants/theme.ts   Design tokens from Figma (colors, Lexend font, spacing)
   db/                  SQLite schema/migrations and data access
-  lib/                 Options lists, date helpers, BP categories, consent, hooks
+  lib/                 BP categories, report builder, timeline, dates, consent, hooks (+ *.test.ts)
 ```
 
 ## Conventions

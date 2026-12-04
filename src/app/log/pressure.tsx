@@ -6,7 +6,7 @@ import { Alert, View } from 'react-native';
 import { AppText, Button, Card, Chip, Field, Screen, Section } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { addBloodPressureReading, type BloodPressureReading } from '@/db/repository';
-import { BP_CATEGORY_INFO, bpCategory } from '@/lib/bloodPressure';
+import { BP_CATEGORY_INFO, BP_DISCLAIMER, bpCategory } from '@/lib/bloodPressure';
 
 const ARMS = [
   { value: 'left', label: 'Left arm' },
@@ -79,7 +79,8 @@ export default function LogPressure() {
             <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: category.color }} />
             <AppText variant="label">{category.label}</AppText>
           </View>
-          <AppText variant="caption">For information only. This is not a diagnosis.</AppText>
+          {category.advice && <AppText>{category.advice}</AppText>}
+          <AppText variant="caption">{BP_DISCLAIMER}</AppText>
         </Card>
       )}
 

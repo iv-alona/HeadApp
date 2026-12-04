@@ -12,7 +12,7 @@ A mobile app for tracking headaches and blood pressure, and sharing the trends w
 | --- | --- |
 | Onboarding with active consent (16+, Terms & Privacy, not-a-medical-device) | Done |
 | Headache log: start, ongoing/over, intensity 0–10, location, pain type, symptoms, triggers, medication + "did it help", note | Done |
-| Blood pressure log: systolic/diastolic, pulse, arm, position, note, category (ACC/AHA 2017) | Done |
+| Blood pressure log: systolic/diastolic, pulse, arm, position, note, category (ESC 2024, plus a "very high" safety prompt) | Done |
 | Home dashboard: headache days this month, average intensity, latest BP | Done |
 | Records list (long-press to delete) | Done |
 | Calendar colored by daily headache intensity, BP dot | Done |
@@ -35,6 +35,7 @@ Checks before opening a pull request:
 
 ```bash
 npx tsc --noEmit
+npm test
 npx expo lint
 ```
 
